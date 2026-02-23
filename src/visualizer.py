@@ -1,4 +1,5 @@
 """分析結果をグラフで可視化し、フィードバック用に保存する。"""
+import json
 import pandas as pd
 from pathlib import Path
 
@@ -29,8 +30,13 @@ def plot_choice_distribution(
     if counts.empty:
         return
 
-    # 大きい順にソート（円グラフの表示順）
+    # 大きい順にソートし、「その他」があれば最後に回す。その後、並びを逆にして円グラフは昇順表示にする
     counts = counts.sort_values(ascending=False)
+    if "その他" in counts.index:
+        others = counts["その他"]
+        counts = counts.drop("その他")
+        counts = pd.concat([counts, pd.Series({"その他": others})])
+    counts = counts.iloc[::-1]
 
     fig, ax = plt.subplots(figsize=(8, 8))
     ax.pie(
@@ -73,3 +79,11 @@ def save_opinion_units(
                 f.write(f"{i}. **[{label}]** {text}\n")
             else:
                 f.write(f"{i}. {item}\n")
+
+
+def save_processing_stats(stats: dict, output_path: str | Path) -> None:
+    """処理したデータ数などの統計をJSONで出力フォルダに保存する。"""
+    path = Path(output_path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(stats, f, ensure_ascii=False, indent=2)
