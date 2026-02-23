@@ -1,0 +1,15 @@
+{
+  "choice_columns": {
+    "question_2": {
+      "responses_processed": 30
+    }
+  },
+  "text_columns": {
+    "question_2": {
+      "responses_processed": 30,
+      "opinion_units": 30,
+      "labeled_units": 30,
+      "summary_responses_used": 30
+    }
+  }
+}
